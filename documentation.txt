@@ -1,0 +1,184 @@
+MP3 Reader & Editor – Complete Documentation
+
+This project is a complete MP3 ID3v2 metadata reader and editor written in C. It allows you to view and edit MP3 metadata such as Title, Artist, Album, Year, Genre, and Comment. The program parses ID3v2 frames directly from the MP3 file and provides a command-line interface for user interaction. The entire project follows a modular design for readability and maintainability.
+
+Overview of ID3 Tags:
+
+ID3 tags store metadata inside MP3 files.
+
+Each metadata field is stored inside a "frame".
+
+Common frames:
+
+TIT2 → Title
+
+TPE1 → Artist
+
+TALB → Album
+
+TYER / TDRC → Year
+
+TCON → Genre
+
+COMM → Comment
+
+
+Modern MP3 files usually use TDRC instead of TYER.
+
+
+Project File Structure:
+
+TagInfo.h
+
+Contains the TagInfo structure for storing metadata fields.
+
+
+mp3.h
+
+Contains all function declarations used by the modules.
+
+
+mp3_utils.c
+
+Implements helper functions:
+
+read_size() → Converts sync-safe size bytes to an integer
+
+validate_mp3() → Validates file extension and ID3 header
+
+
+
+tag_reader.c
+
+Implements view_tags() which reads and extracts ID3 metadata.
+
+
+tag_editor.c
+
+Implements edit_tags() which modifies metadata inside MP3 frames.
+
+
+main.c
+
+Handles user input and command-line interface.
+
+
+Makefile
+
+Automates build, clean, and rebuild operations.
+
+
+
+Building the Project:
+
+To compile the project:
+
+make
+
+
+To clean build files:
+
+make clean
+
+
+To rebuild everything:
+
+make rebuild
+
+
+Output executable:
+
+mp3tool
+
+
+
+Usage:
+
+View MP3 metadata:
+
+./mp3tool -v file.mp3
+
+
+Edit MP3 metadata:
+
+./mp3tool -e <tag-option> <new_value> file.mp3
+
+
+Tag options:
+
+-t → Title (TIT2)
+
+-a → Artist (TPE1)
+
+-l → Album (TALB)
+
+-y → Year (TDRC or TYER)
+
+-c → Comment (COMM)
+
+-g → Genre (TCON)
+
+
+Example:
+
+./mp3tool -e -t "My New Song" sample.mp3
+
+./mp3tool -e -y 2024 sample.mp3
+
+
+
+How Tag Editing Works:
+
+Text-based frames (TIT2, TPE1, TALB, TCON, TDRC) store data like this:
+
+[Encoding Byte][Text Data]
+
+
+Editing steps:
+
+Read the frame
+
+Keep encoding byte unchanged
+
+Overwrite text data
+
+Fill remaining space with '\0'
+
+
+The COMM frame has a special structure:
+
+[Encoding][Language:3 bytes][Description][0][Comment]
+
+
+The program:
+
+Preserves encoding and language
+
+Skips the description field
+
+Writes the new comment
+
+Pads unused bytes with '\0'
+
+
+
+Limitations:
+
+Frame sizes cannot be increased in this implementation.
+
+New metadata must fit within the existing frame size.
+
+Cannot add missing frames if they do not exist.
+
+Only text-based frames are supported; binary frames like APIC (album art) are not handled.
+
+
+Project Summary:
+
+Reads and edits MP3 metadata from ID3v2 tags.
+
+Demonstrates binary file processing, modular C programming, and CLI design.
+
+Fully functional for learning and extension.
+
+Good foundation for adding more features like resizing frames or handling image frames.
